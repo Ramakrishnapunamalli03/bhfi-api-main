@@ -1,0 +1,72 @@
+openapi: 3.0.3
+info:
+  title: BFHL Qualifier API
+  version: "1.0.0"
+  description: >
+    POST /bfhl takes an array input and returns:
+    status, user_id, email, roll_number, odd/even numbers (as strings),
+    uppercased alphabets, special characters, sum (string),
+    and reversed alternating-caps concatenation of all alphabetic characters.
+servers:
+  - url: http://localhost:8080
+paths:
+  /bfhl:
+    post:
+      summary: BFHL core endpoint
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    oneOf:
+                      - type: string
+                      - type: number
+                      - type: boolean
+                      - type: "null"
+            examples:
+              ExampleA:
+                value: { data: ["a","1","334","4","R","$"] }
+              ExampleB:
+                value: { data: ["2","a","y","4","&","-","*","5","92","b"] }
+              ExampleC:
+                value: { data: ["A","ABcD","DOE"] }
+      responses:
+        "200":
+          description: Successful computation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  is_success:       { type: boolean }
+                  user_id:          { type: string }
+                  email:            { type: string, format: email }
+                  roll_number:      { type: string }
+                  odd_numbers:
+                    type: array
+                    items: { type: string }
+                  even_numbers:
+                    type: array
+                    items: { type: string }
+                  alphabets:
+                    type: array
+                    items: { type: string }
+                  special_characters:
+                    type: array
+                    items: { type: string }
+                  sum:              { type: string }
+                  concat_string:    { type: string }
+        "400":
+          description: Invalid payload (expects { data: [...] })
+  /healthz:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: ok
